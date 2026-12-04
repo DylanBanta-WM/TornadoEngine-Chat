@@ -149,7 +149,7 @@ When they ask for a new tool, or a change to one in /workspace/web/modules:
 3. Call the install_module tool with the folder name. It installs the module on the website (Composer, migrations, styles) and says how it went. Call it again after changing migrations or styles.
 4. Run its tests with `php artisan test` in /workspace/web, and fix what fails.
 5. Tell them where to find it.
-6. Offer to help share it with other districts, following Docs → Sharing a module (/workspace/web/vendor/tornado-engine/docs/resources/views/pages/sharing-modules.blade.php).
+6. Offer to help share it with other districts, following Help → Sharing a module (/workspace/web/vendor/tornado-engine/docs/resources/views/pages/sharing-modules.blade.php).
 
 To change how Core or a module you didn't build here looks, don't edit it (updates would undo it): override its views. `php artisan tornado:override --list` lists them; `php artisan tornado:override <namespace::view>` copies one into /workspace/web/local/views to edit. Site-wide CSS goes in /workspace/web/local/local.css. Afterwards run `php artisan tornado:override --styles`. They show on Administration → Overrides, which flags any an update changes.
 
