@@ -8,7 +8,7 @@ const host = new URL(SITE).host;
 let browser;
 
 async function shot(path, width, full) {
-  browser = browser && browser.isConnected() ? browser : await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  browser = browser && browser.isConnected() ? browser : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
   try {
     const page = await context.newPage();
