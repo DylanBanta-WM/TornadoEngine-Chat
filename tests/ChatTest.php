@@ -156,6 +156,11 @@ class ChatTest extends TestCase
         $approval = Approval::create(['chat_conversation_id' => $conversation->id, 'harness_task_id' => HarnessTask::sole()->id, 'tool' => 'Bash', 'input' => ['command' => 'php artisan test']]);
 
         $this->actingAs($admin)->get("/chat/{$conversation->id}")->assertSee('Allow')->assertSee('Deny');
+
+        // The whole command shows, with paths shortened (not just what comes after the first path).
+        $risky = Approval::create(['chat_conversation_id' => $conversation->id, 'harness_task_id' => HarnessTask::sole()->id, 'tool' => 'Bash', 'input' => ['command' => 'rm -rf /workspace/web/modules/hall-pass']]);
+        $this->actingAs($admin)->get("/chat/{$conversation->id}")->assertSee('rm -rf modules/hall-pass');
+        $risky->delete();
         $this->actingAs($admin)->post("/chat/{$conversation->id}/approvals/{$approval->id}", ['allow' => '1']);
         $this->assertSame('allowed', $approval->fresh()->status);
     }
