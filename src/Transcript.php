@@ -96,10 +96,45 @@ class Transcript
             in_array($tool, ['Glob', 'Grep'], true) => __('Searched for :pattern', ['pattern' => (string) ($input['pattern'] ?? '')]),
             $tool === 'mcp__tornado-broker__gam' => __('Ran gam :args', ['args' => implode(' ', (array) ($input['args'] ?? []))]),
             $tool === 'mcp__tornado-chat__install_module' => __('Installed the :folder module', ['folder' => (string) ($input['folder'] ?? '')]),
-            $tool === 'mcp__tornado-chat__rename_chat' => null,
+            $tool === 'mcp__tornado-chat__customize_module' => __('Made a copy of :package to change', ['package' => $this->moduleName($input['package'] ?? '')]),
+            $tool === 'mcp__tornado-chat__site_status' => __('Checked the site\'s status'),
+            $tool === 'mcp__tornado-chat__undo_chat_changes' => __('Undid this chat\'s changes'),
+            $tool === 'mcp__tornado-chat__artisan' => __('Ran artisan :command', ['command' => (string) ($input['command'] ?? '')]),
+            $tool === 'mcp__tornado-chat__db_query' => __('Looked in the database: :sql', ['sql' => Str::limit((string) ($input['sql'] ?? ''), 200)]),
+            $tool === 'mcp__tornado-chat__recent_errors' => __('Checked recent errors'),
+            $tool === 'mcp__tornado-chat__rebuild' => ($input['action'] ?? '') === 'start' ? __('Started a rebuild') : __('Checked on the rebuild'),
+            $tool === 'mcp__tornado-chat__screenshot' => __('Took a screenshot of :path', ['path' => (string) ($input['path'] ?? '')]),
+            $tool === 'mcp__tornado-chat__view_page' => __('Looked at :path', ['path' => (string) ($input['path'] ?? '')]),
+            $tool === 'mcp__tornado-github__publish_module' => __('Published the :folder module', ['folder' => (string) ($input['folder'] ?? '')]),
+            $tool === 'mcp__tornado-github__work_on_module' => __('Got :package ready to change', ['package' => $this->moduleName($input['package'] ?? '')]),
+            $tool === 'mcp__tornado-github__release_changes' => ($input['level'] ?? '') === ''
+                ? __('Checked for unreleased changes')
+                : __('Released :name', ['name' => $this->moduleName($input['package'] ?? '')]),
+            $tool === 'mcp__tornado-github__suggest_changes' => ($input['message'] ?? '') === ''
+                ? __('Checked for changes to suggest')
+                : __('Suggested changes to :name', ['name' => $this->moduleName($input['package'] ?? '')]),
+            in_array($tool, ['mcp__tornado-chat__rename_chat', 'mcp__tornado-chat__approve'], true) => null,
             in_array($tool, ['TodoWrite', 'ExitPlanMode', 'mcp__tornado-broker__broker_info'], true) => null,
+            // Another module's tool: its name in words, for example "Check stock" for mcp__tornado-inventory__check_stock.
+            str_starts_with($tool, 'mcp__') => Str::ucfirst(str_replace('_', ' ', Str::afterLast($tool, '__'))),
             default => $tool,
         };
+    }
+
+    /** A module's name for people: Access-Google for tornado-engine/access-google, Core for none. */
+    private function moduleName(mixed $package): string
+    {
+        $package = strtolower(trim((string) $package));
+        if ($package === '') {
+            return __('Core');
+        }
+        foreach (app(\App\Modules\ModuleRegistry::class)->all() as $module) {
+            if ($module->package === $package) {
+                return $module->name;
+            }
+        }
+
+        return $package;
     }
 
     private function failure(HarnessTask $task): string

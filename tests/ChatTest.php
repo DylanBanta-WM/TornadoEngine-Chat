@@ -557,4 +557,16 @@ class ChatTest extends TestCase
 
         ChatServer::tool($tool, ['path' => 'https://example.com'])->assertHasErrors();
     }
+
+    public function test_claudes_tools_show_as_plain_words(): void
+    {
+        $transcript = app(\TornadoEngine\Chat\Transcript::class);
+
+        $this->assertSame('Made a copy of Chat to change', $transcript->activity('mcp__tornado-chat__customize_module', ['package' => 'tornado-engine/chat']));
+        $this->assertSame('Checked the site\'s status', $transcript->activity('mcp__tornado-chat__site_status', []));
+        $this->assertSame('Undid this chat\'s changes', $transcript->activity('mcp__tornado-chat__undo_chat_changes', []));
+        $this->assertSame('Released Core', $transcript->activity('mcp__tornado-github__release_changes', ['level' => 'patch', 'message' => 'Fix']));
+        $this->assertSame('Check stock', $transcript->activity('mcp__tornado-inventory__check_stock', []));
+        $this->assertNull($transcript->activity('mcp__tornado-chat__rename_chat', ['title' => 'x']));
+    }
 }
