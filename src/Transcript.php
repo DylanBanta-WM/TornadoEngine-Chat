@@ -59,7 +59,10 @@ class Transcript
             $image = $this->asClaude || preg_match('/\.tiff?$/i', $upload->name) ? $preview : route('uploads.image', $upload);
         }
 
-        return ['name' => $this->asClaude ? app(Broker::class)->filter($upload->name) : $upload->name, 'image' => $image];
+        $broker = app(Broker::class);
+        $name = ! $this->asClaude ? $upload->name : (method_exists($broker, 'filterFilename') ? $broker->filterFilename($upload->name) : $broker->filter($upload->name));
+
+        return ['name' => $name, 'image' => $image];
     }
 
     /** @return list<array<string, mixed>> */
